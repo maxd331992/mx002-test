@@ -153,12 +153,18 @@ window.__RCPT__ = null;
   .genrow { display:flex; gap:10px; margin-top:12px; }
   .genrow button { flex:1; padding:12px 0; border-radius:999px; font-size:14.5px; font-family:inherit; cursor:pointer; }
   #copyBtn { border:1px solid rgba(255,217,115,.6); background:transparent; color:#ffd873; }
-  #openBtn { border:0; background:linear-gradient(145deg,#f6cd6b,#dda01f); color:#5a3405; font-weight:800; }
-  #cardBox { display:none; margin-top:22px; }
+  #shareLead { text-align:center; font-size:15.5px; font-weight:700; color:#ffe9a8; line-height:1.6; letter-spacing:.03em; }
+  #cardBox { display:none; margin-top:12px; }
   #cardBox.show { display:block; }
   #cardImg { width:100%; display:block; border-radius:12px; border:1px solid rgba(255,217,115,.45); background:#7e0a20; }
   #cardHint { margin-top:10px; font-size:12px; line-height:1.6; color:#bdb0e8; }
   #saveCardBtn { border:1px solid rgba(255,217,115,.6); background:transparent; color:#ffd873; }
+  #openBtn { margin-top:16px; width:100%; padding:11px 0; border-radius:999px; border:1px solid rgba(230,220,255,.35); background:transparent; color:#cdbcf5; font-size:13.5px; font-family:inherit; cursor:pointer; }
+  #linkFold { margin-top:14px; }
+  #linkFoldBtn { width:100%; padding:8px 2px; background:none; border:0; color:#9d8fd0; font-size:12.5px; font-family:inherit; cursor:pointer; text-align:left; }
+  #linkFoldArrow { display:inline-block; margin-right:6px; }
+  #linkFoldBody { display:none; }
+  #linkFold.open #linkFoldBody { display:block; }
   #setupFoot { margin-top:18px; font-size:11px; line-height:1.65; color:#9d8fd0; }
   #closeSetup { margin-top:18px; width:100%; background:none; border:0; color:#cdbcf5; font-size:14px; font-family:inherit; cursor:pointer; text-decoration:underline; text-underline-offset:3px; padding:6px; }
 </style>
@@ -253,22 +259,25 @@ window.__RCPT__ = null;
     <button id="genBtn" type="button">生成试玩链接</button>
 
     <div id="genResult">
-      <div class="fld">
-        <label for="genLink">你的试玩链接</label>
-        <textarea id="genLink" rows="3" readonly></textarea>
-      </div>
-      <div class="genrow">
-        <button id="copyBtn" type="button">复制链接</button>
-        <button id="openBtn" type="button">直接打开试</button>
-      </div>
+      <p id="shareLead">把这张图发到微信 / WhatsApp，对方扫码就能开红包</p>
       <div id="cardBox">
-        <div class="fld">
-          <label>红包卡图（发 WhatsApp 用）</label>
-        </div>
         <img id="cardImg" alt="红包卡图，扫码开红包">
-        <p id="cardHint">长按图片保存，再发到 WhatsApp；对方扫码就能开红包。下面按钮也可以保存（部分手机浏览器不支持，就用长按）。</p>
+        <p id="cardHint">长按图片保存到手机，再发到微信 / WhatsApp。下面按钮也可以保存（部分手机浏览器不支持，就用长按）。</p>
         <div class="genrow">
           <button id="saveCardBtn" type="button">保存卡图</button>
+        </div>
+      </div>
+      <button id="openBtn" type="button">直接打开试</button>
+      <div id="linkFold">
+        <button id="linkFoldBtn" type="button" aria-expanded="false"><span id="linkFoldArrow">▸</span>备用链接（一般不用）</button>
+        <div id="linkFoldBody">
+          <div class="fld">
+            <label for="genLink">你的试玩链接</label>
+            <textarea id="genLink" rows="3" readonly></textarea>
+          </div>
+          <div class="genrow">
+            <button id="copyBtn" type="button">复制链接</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2840,6 +2849,9 @@ $("genBtn").addEventListener("click", function () {
   var payload = { s: sender, b: bless, a: amount, f: setupFx, u: url };
   generatedUrl = location.href.split("#")[0] + "#t=" + b64urlEncode(JSON.stringify(payload));
   $("genLink").value = generatedUrl;
+  $("linkFold").classList.remove("open");
+  $("linkFoldBtn").setAttribute("aria-expanded", "false");
+  $("linkFoldArrow").textContent = "▸";
   $("genResult").classList.add("show");
   buildCard(sender, bless, generatedUrl);
 });
@@ -2930,6 +2942,11 @@ function drawCard(coverImage, sender, blessing, qr) {
   cardDataUrl = cv.toDataURL("image/png");
   $("cardImg").src = cardDataUrl;
   $("cardBox").classList.add("show");
+  requestAnimationFrame(function () {
+    setTimeout(function () {
+      $("cardBox").scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 60);
+  });
 }
 function buildCard(sender, blessing, url) {
   $("cardBox").classList.remove("show");
@@ -2953,6 +2970,12 @@ $("saveCardBtn").addEventListener("click", function () {
   document.body.appendChild(a);
   a.click();
   a.remove();
+});
+
+$("linkFoldBtn").addEventListener("click", function () {
+  var open = $("linkFold").classList.toggle("open");
+  $("linkFoldBtn").setAttribute("aria-expanded", open ? "true" : "false");
+  $("linkFoldArrow").textContent = open ? "▾" : "▸";
 });
 
 $("copyBtn").addEventListener("click", function () {
