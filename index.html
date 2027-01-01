@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-mode="demo">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171233">
+<title>MX-002 微信式红包封 · 仪式样本</title>
+<script>
+// Recipient mode detection runs before first paint to avoid demo UI flash.
+window.__RCPT__ = null;
+(function () {
+  try {
+    var m = /#t=([A-Za-z0-9\-_]+)/.exec(location.hash || "");
+    if (!m) return;
+    var b64 = m[1].replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    var bin = atob(b64);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var data = JSON.parse(new TextDecoder("utf-8").decode(bytes));
+    if (data && typeof data.u === "string" && /^https?:\/\//i.test(data.u)) {
+      window.__RCPT__ = data;
+      document.documentElement.setAttribute("data-mode", "recipient");
+    }
+  } catch (e) { /* fall back to demo mode */ }
+})();
+</script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    background:#171233; color:#fff; overflow:hidden;
+    height:100dvh; position:relative;
+    user-select:none; -webkit-user-select:none;
+  }
+  .screen { position:absolute; inset:0; }
+
+  /* ============ COVER SCREEN ============ */
+  #coverScreen { z-index:2; }
+  #coverWrap { position:absolute; inset:0; overflow:hidden; background:#241b4d; }
+  #coverImg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; display:block; }
+  #coverShade { position:absolute; inset:0; background:linear-gradient(to bottom, rgba(16,10,44,.55) 0%, rgba(16,10,44,0) 26%, rgba(16,10,44,0) 62%, rgba(16,10,44,.45) 100%); pointer-events:none; }
+  .shard { position:absolute; inset:0; pointer-events:none; will-change:transform,opacity; }
+  .shard img { width:100%; height:100%; object-fit:cover; object-position:center; display:block; }
+
+  #coverHead { position:absolute; top:calc(env(safe-area-inset-top, 0px) + 58px); left:0; right:0; text-align:center; z-index:5; padding:0 24px; pointer-events:none; }
+  #senderRow { display:flex; align-items:center; justify-content:center; gap:8px; font-size:16px; color:#ffeec2; text-shadow:0 1px 8px rgba(0,0,0,.55); }
+  #avatar { width:30px; height:30px; border-radius:50%; background:linear-gradient(145deg,#e8b34b,#b97e1e); color:#5a3405; font-weight:700; font-size:15px; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(0,0,0,.4); flex:none; }
+  #senderLine { font-weight:600; letter-spacing:.02em; }
+  #blessingLine { margin-top:10px; font-size:24px; font-weight:700; color:#fff3d6; letter-spacing:.06em; text-shadow:0 2px 14px rgba(0,0,0,.6); }
+
+  /* FX switcher (demo only) */
+  #fxBar { position:absolute; top:calc(env(safe-area-inset-top, 0px) + 12px); left:50%; transform:translateX(-50%); z-index:8; display:flex; align-items:center; gap:4px; background:rgba(14,9,38,.62); border:1px solid rgba(255,214,120,.35); border-radius:999px; padding:4px; backdrop-filter:blur(6px); }
+  #fxBar .fxlab { font-size:10px; color:#d9c88f; padding:0 4px 0 8px; white-space:nowrap; }
+  #fxBar button { border:0; background:transparent; color:#e9e2cf; font-size:12.5px; padding:6px 11px; border-radius:999px; cursor:pointer; white-space:nowrap; font-family:inherit; }
+  #fxBar button.active { background:linear-gradient(145deg,#f3cd72,#d99a26); color:#4d2c04; font-weight:700; }
+
+  /* Gold coin */
+  #coinBtn { position:absolute; left:50%; bottom:6.2%; transform:translateX(-50%); width:98px; height:98px; border:0; background:transparent; cursor:pointer; z-index:6; }
+  #coinRays { position:absolute; inset:-38px; border-radius:50%;
+    background:repeating-conic-gradient(from 0deg, rgba(255,205,92,.34) 0deg 7deg, rgba(255,205,92,0) 7deg 18deg);
+    -webkit-mask-image:radial-gradient(circle, #000 0%, transparent 68%); mask-image:radial-gradient(circle, #000 0%, transparent 68%);
+    animation:raysSpin 26s linear infinite; pointer-events:none; }
+  @keyframes raysSpin { to { transform:rotate(360deg); } }
+  #coinHalo { position:absolute; inset:-14px; border-radius:50%; background:radial-gradient(circle, rgba(255,196,64,.55) 0%, rgba(255,196,64,0) 70%); animation:haloBreath 2.6s ease-in-out infinite; pointer-events:none; }
+  @keyframes haloBreath { 0%,100% { transform:scale(1); opacity:.75; } 50% { transform:scale(1.13); opacity:1; } }
+  #coinBody { position:absolute; inset:0; border-radius:50%;
+    background:radial-gradient(circle at 34% 30%, #ffe9a8 0%, #f6c453 34%, #dfa021 62%, #a96f0d 100%);
+    box-shadow:0 6px 22px rgba(0,0,0,.5), inset 0 2px 5px rgba(255,255,255,.75), inset 0 -6px 12px rgba(120,66,0,.55);
+    display:flex; align-items:center; justify-content:center;
+    color:#7c4a03; font-size:46px; font-weight:700; font-family:"Songti SC","STSong","SimSun",serif;
+    border:3px solid rgba(255,240,190,.85); will-change:transform; }
+  #coinBody::after { content:""; position:absolute; inset:9px; border-radius:50%; border:2px solid rgba(146,94,10,.5); }
+  #coinHint { position:absolute; left:50%; bottom:calc(6.2% + 106px); transform:translateX(-50%); z-index:6; font-size:12px; color:#ffe9b0; text-shadow:0 1px 6px rgba(0,0,0,.7); letter-spacing:.14em; pointer-events:none; white-space:nowrap; }
+
+  #coverFoot { position:absolute; left:0; right:0; bottom:calc(env(safe-area-inset-bottom, 0px) + 10px); z-index:7; text-align:center; padding:0 20px; }
+  #demoNote { font-size:10.5px; line-height:1.5; color:rgba(255,244,214,.75); text-shadow:0 1px 4px rgba(0,0,0,.6); }
+  #rcptTag { display:none; font-size:10.5px; color:rgba(255,244,214,.8); text-shadow:0 1px 4px rgba(0,0,0,.6); }
+  #setupEntry { margin-top:7px; display:inline-block; background:none; border:0; color:#ffd873; font-size:13px; font-family:inherit; cursor:pointer; text-decoration:underline; text-underline-offset:3px; padding:4px 6px; }
+  html[data-mode="recipient"] #fxBar,
+  html[data-mode="recipient"] #setupEntry,
+  html[data-mode="recipient"] #demoNote { display:none; }
+  html[data-mode="recipient"] #rcptTag { display:block; }
+
+  /* Inner card (effect A) */
+  #innerCard { position:absolute; left:50%; top:50%; width:min(76vw, 320px); aspect-ratio: 3 / 4.1; z-index:9;
+    transform:translate(-50%, 62%) scale(.92); opacity:0; pointer-events:none;
+    border-radius:18px; padding:22px 18px; text-align:center;
+    background:linear-gradient(165deg, #c8102e 0%, #a30d27 55%, #7e0a20 100%);
+    border:2px solid #e9bd62; box-shadow:0 24px 60px rgba(0,0,0,.55), inset 0 0 0 5px rgba(233,189,98,.22);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; }
+  #innerCard .ic-from { font-size:13px; color:#ffd873; letter-spacing:.1em; }
+  #innerCard .ic-amount { font-size:44px; font-weight:800; color:#ffe9a8; text-shadow:0 2px 10px rgba(0,0,0,.35); letter-spacing:.01em; }
+  #innerCard .ic-bless { font-size:15px; color:#fff3d6; }
+  #innerCard .ic-seal { margin-top:4px; width:44px; height:44px; border-radius:50%; border:2px solid rgba(255,232,168,.8); color:#ffe9a8; display:flex; align-items:center; justify-content:center; font-size:20px; font-family:"Songti SC","STSong","SimSun",serif; }
+
+  .particle { position:absolute; border-radius:50%; pointer-events:none; z-index:10; will-change:transform,opacity; }
+  #flash { position:absolute; inset:0; z-index:11; pointer-events:none; opacity:0;
+    background:radial-gradient(circle at 50% 62%, #fffbe9 0%, #ffe9a8 34%, rgba(255,214,110,.55) 62%, rgba(255,214,110,0) 100%); }
+
+  /* ============ AMOUNT SCREEN ============ */
+  #amountScreen { z-index:3; display:none; flex-direction:column; align-items:center; text-align:center;
+    background:radial-gradient(120% 90% at 50% 0%, #3d1470 0%, #241047 52%, #170a33 100%); padding:0 26px; }
+  #amountScreen.show { display:flex; }
+  #amtFrom { margin-top:calc(env(safe-area-inset-top, 0px) + 84px); font-size:15px; color:#d9c8ff; letter-spacing:.08em; }
+  #amtValue { margin-top:16px; font-size:min(17.5vw, 74px); font-weight:800; color:#ffd94d; letter-spacing:.01em; line-height:1.08;
+    text-shadow:0 0 26px rgba(255,190,40,.45), 0 3px 0 #a86e00, 0 8px 26px rgba(0,0,0,.5); will-change:transform,opacity; }
+  #amtValue.slam { animation:slamIn .55s cubic-bezier(.2,1.3,.35,1) both; }
+  @keyframes slamIn { 0% { transform:scale(1.7); opacity:0; } 55% { transform:scale(.95); opacity:1; } 78% { transform:scale(1.04); } 100% { transform:scale(1); opacity:1; } }
+  #amtSub { margin-top:14px; font-size:14.5px; color:#efe7ff; }
+  #claimedChip { display:none; margin-top:16px; font-size:13px; color:#0e5c2a; background:linear-gradient(145deg,#b8f2c9,#8fe3ab); padding:6px 16px; border-radius:999px; font-weight:700; }
+  #claimedChip.show { display:inline-block; }
+  #claimBtn { margin-top:34px; width:min(78vw, 320px); padding:15px 0; border:0; border-radius:999px; cursor:pointer;
+    background:linear-gradient(145deg,#f6cd6b,#dda01f); color:#5a3405; font-size:17.5px; font-weight:800; letter-spacing:.06em; font-family:inherit;
+    box-shadow:0 10px 26px rgba(0,0,0,.45), inset 0 1px 2px rgba(255,255,255,.8); }
+  #claimBtn:active { transform:scale(.98); }
+  #claimBtn.done { background:linear-gradient(145deg,#cfd4dc,#a9b0bc); color:#3c4350; box-shadow:none; }
+  #claimNote { display:none; margin-top:14px; font-size:12.5px; line-height:1.6; color:#cdbcf5; max-width:320px; }
+  #claimNote.show { display:block; }
+  #againBtn { margin-top:26px; background:none; border:0; color:#ffe9b0; font-size:14px; font-family:inherit; cursor:pointer; text-decoration:underline; text-underline-offset:3px; padding:6px; }
+  #amtFoot { margin-top:auto; padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 16px); font-size:10.5px; line-height:1.55; color:rgba(230,220,255,.55); }
+
+  /* ============ SETUP PANEL ============ */
+  #setupPanel { position:absolute; inset:0; z-index:20; display:none; background:rgba(13,8,34,.97); overflow-y:auto; padding:calc(env(safe-area-inset-top, 0px) + 20px) 22px calc(env(safe-area-inset-bottom, 0px) + 28px); }
+  #setupPanel.show { display:block; }
+  #setupPanel h2 { font-size:19px; color:#ffe9a8; text-align:center; letter-spacing:.05em; }
+  #setupPanel .sub { text-align:center; font-size:12px; color:#bdb0e8; margin-top:6px; line-height:1.6; }
+  .fld { margin-top:16px; }
+  .fld label { display:block; font-size:13px; color:#e6dcff; margin-bottom:6px; }
+  .fld label .hint { color:#9d8fd0; font-size:11px; }
+  .fld input[type="text"], .fld input[type="number"] { width:100%; padding:12px 13px; border-radius:10px; border:1px solid rgba(255,217,115,.4); background:rgba(255,255,255,.07); color:#fff; font-size:15.5px; font-family:inherit; outline:none; }
+  .fld input:focus { border-color:#ffd94d; }
+  .fxpick { display:flex; gap:8px; }
+  .fxpick button { flex:1; padding:11px 0; border-radius:10px; border:1px solid rgba(255,217,115,.4); background:rgba(255,255,255,.06); color:#e9e2cf; font-size:14px; font-family:inherit; cursor:pointer; }
+  .fxpick button.active { background:linear-gradient(145deg,#f3cd72,#d99a26); color:#4d2c04; font-weight:700; border-color:transparent; }
+  #setupErr { display:none; margin-top:14px; font-size:13px; color:#ff9d9d; line-height:1.55; }
+  #setupErr.show { display:block; }
+  #genBtn { margin-top:20px; width:100%; padding:14px 0; border:0; border-radius:999px; background:linear-gradient(145deg,#f6cd6b,#dda01f); color:#5a3405; font-size:16.5px; font-weight:800; font-family:inherit; cursor:pointer; letter-spacing:.05em; }
+  #genResult { display:none; margin-top:20px; }
+  #genResult.show { display:block; }
+  #genLink { width:100%; padding:11px 12px; border-radius:10px; border:1px solid rgba(255,217,115,.4); background:rgba(255,255,255,.07); color:#ffeec2; font-size:12px; font-family:inherit; word-break:break-all; }
+  .genrow { display:flex; gap:10px; margin-top:12px; }
+  .genrow button { flex:1; padding:12px 0; border-radius:999px; font-size:14.5px; font-family:inherit; cursor:pointer; }
+  #copyBtn { border:1px solid rgba(255,217,115,.6); background:transparent; color:#ffd873; }
+  #openBtn { border:0; background:linear-gradient(145deg,#f6cd6b,#dda01f); color:#5a3405; font-weight:800; }
+  #setupFoot { margin-top:18px; font-size:11px; line-height:1.65; color:#9d8fd0; }
+  #closeSetup { margin-top:18px; width:100%; background:none; border:0; color:#cdbcf5; font-size:14px; font-family:inherit; cursor:pointer; text-decoration:underline; text-underline-offset:3px; padding:6px; }
+</style>
+</head>
+<body>
+
+  <!-- COVER SCREEN -->
+  <section id="coverScreen" class="screen">
+    <div id="coverWrap">
+      <img id="coverImg" src="cover.webp" alt="一夜暴富 红包封面">
+      <div id="coverShade"></div>
+    </div>
+
+    <div id="fxBar" role="group" aria-label="样本选项">
+      <span class="fxlab">样本选项 · 挑好告诉我编号</span>
+      <button type="button" data-fx="A" class="active">A 抽卡</button>
+      <button type="button" data-fx="B">B 碎金</button>
+      <button type="button" data-fx="C">C 推近</button>
+    </div>
+
+    <div id="coverHead">
+      <div id="senderRow"><span id="avatar">阿</span><span id="senderLine"></span></div>
+      <div id="blessingLine"></div>
+    </div>
+
+    <div id="coinHint">点 擊 開 紅 包</div>
+    <button id="coinBtn" type="button" aria-label="開红包">
+      <span id="coinRays"></span>
+      <span id="coinHalo"></span>
+      <span id="coinBody">開</span>
+    </button>
+
+    <div id="innerCard" aria-hidden="true">
+      <div class="ic-from" id="icFrom"></div>
+      <div class="ic-amount" id="icAmount"></div>
+      <div class="ic-bless" id="icBless"></div>
+      <div class="ic-seal">開</div>
+    </div>
+
+    <div id="flash"></div>
+
+    <div id="coverFoot">
+      <div id="demoNote">体验样本 · 金额为模拟（实付 RM0）· 不连接真实 TNG · 无真实金钱</div>
+      <div id="rcptTag">样本测试页</div>
+      <button id="setupEntry" type="button">用我的 TNG 链接试 →</button>
+    </div>
+  </section>
+
+  <!-- AMOUNT SCREEN -->
+  <section id="amountScreen" class="screen">
+    <div id="amtFrom"></div>
+    <div id="amtValue"></div>
+    <div id="amtSub"></div>
+    <div><span id="claimedChip">已领取（模拟）</span></div>
+    <button id="claimBtn" type="button">去 TNG 领取</button>
+    <div id="claimNote">这是演示：正式版点这里会直接跳去 TNG 领取。</div>
+    <button id="againBtn" type="button">再看一遍</button>
+    <div id="amtFoot"></div>
+  </section>
+
+  <!-- SETUP PANEL -->
+  <section id="setupPanel">
+    <h2>用我的 TNG 链接试</h2>
+    <p class="sub">先在 TNG 里建好 Money Packet，把领取链接贴进来，<br>生成一条试玩链接，发到任何手机都能打开。</p>
+
+    <div class="fld">
+      <label for="fSender">发送人名字</label>
+      <input type="text" id="fSender" maxlength="20" placeholder="例如：阿强">
+    </div>
+    <div class="fld">
+      <label for="fBless">祝福语</label>
+      <input type="text" id="fBless" maxlength="40" placeholder="一夜暴富，好运连连">
+    </div>
+    <div class="fld">
+      <label for="fAmount">显示金额（RM）<span class="hint"> — 只是页面上显示的数字，实际金额以 TNG 为准</span></label>
+      <input type="number" id="fAmount" inputmode="decimal" step="0.01" min="0" placeholder="88.88">
+    </div>
+    <div class="fld">
+      <label>开封效果</label>
+      <div class="fxpick" id="fxPick">
+        <button type="button" data-pick="A" class="active">A 抽卡</button>
+        <button type="button" data-pick="B">B 碎金</button>
+        <button type="button" data-pick="C">C 推近</button>
+      </div>
+    </div>
+    <div class="fld">
+      <label for="fUrl">TNG 领取链接</label>
+      <input type="text" id="fUrl" placeholder="把 TNG Money Packet 的领取链接贴到这里" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </div>
+
+    <div id="setupErr"></div>
+    <button id="genBtn" type="button">生成试玩链接</button>
+
+    <div id="genResult">
+      <div class="fld">
+        <label for="genLink">你的试玩链接</label>
+        <textarea id="genLink" rows="3" readonly></textarea>
+      </div>
+      <div class="genrow">
+        <button id="copyBtn" type="button">复制链接</button>
+        <button id="openBtn" type="button">直接打开试</button>
+      </div>
+    </div>
+
+    <p id="setupFoot">说明：链接只存在于网址里面（# 号后面的编码），不上传任何服务器；谁打开这条链接，看到的就是你填的名字、祝福和金额，点「去 TNG 领取」会跳到你贴的 TNG 链接。</p>
+    <button id="closeSetup" type="button">返回封面</button>
+  </section>
+
+<script>
+"use strict";
+var $ = function (id) { return document.getElementById(id); };
+
+var DEMO = { sender: "阿强", recipient: "嘉恩", blessing: "一夜暴富，好运连连", amount: "88.88" };
+var rcpt = window.__RCPT__;
+var isRcpt = !!rcpt;
+
+var state = {
+  sender: isRcpt ? String(rcpt.s || DEMO.sender) : DEMO.sender,
+  recipient: DEMO.recipient,
+  blessing: isRcpt ? String(rcpt.b || DEMO.blessing) : DEMO.blessing,
+  amount: isRcpt ? String(rcpt.a || DEMO.amount) : DEMO.amount,
+  fx: isRcpt && ["A", "B", "C"].indexOf(rcpt.f) >= 0 ? rcpt.f : "A",
+  tngUrl: isRcpt ? String(rcpt.u) : null,
+  opening: false,
+  claimed: false
+};
+
+var coverScreen = $("coverScreen"), coverWrap = $("coverWrap"), coverImg = $("coverImg"),
+    coinBtn = $("coinBtn"), coinBody = $("coinBody"), innerCard = $("innerCard"),
+    flash = $("flash"), amountScreen = $("amountScreen"), amtValue = $("amtValue"),
+    claimBtn = $("claimBtn"), claimedChip = $("claimedChip"), claimNote = $("claimNote"),
+    setupPanel = $("setupPanel");
+
+function amountText() { return "RM " + state.amount; }
+
+function renderCover() {
+  $("avatar").textContent = state.sender.charAt(0) || "福";
+  $("senderLine").textContent = state.sender + " 送给 " + state.recipient;
+  $("blessingLine").textContent = state.blessing;
+  $("icFrom").textContent = state.sender + " 的红包";
+  $("icAmount").textContent = amountText();
+  $("icBless").textContent = state.blessing;
+}
+function renderAmount() {
+  $("amtFrom").textContent = state.sender + " 的红包";
+  amtValue.textContent = amountText();
+  $("amtSub").textContent = state.recipient + " · " + state.blessing;
+  $("amtFoot").textContent = isRcpt
+    ? "金额为页面显示，实际领取以 TNG 为准 · 样本测试页"
+    : "体验样本 · 金额为模拟（实付 RM0）· 不连接真实 TNG · 无真实金钱";
+}
+renderCover();
+renderAmount();
+
+/* ---------- FX switcher (demo) ---------- */
+var fxBtns = Array.prototype.slice.call(document.querySelectorAll("#fxBar button"));
+function setFx(fx) {
+  state.fx = fx;
+  fxBtns.forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-fx") === fx); });
+}
+fxBtns.forEach(function (b) {
+  b.addEventListener("click", function () { setFx(b.getAttribute("data-fx")); });
+});
+setFx(state.fx);
+
+/* ---------- Particles ---------- */
+function spawnParticles(n, spread, sizeMax) {
+  var layer = coverScreen, W = window.innerWidth, H = window.innerHeight;
+  var cx = W / 2, cy = H * 0.80;
+  for (var i = 0; i < n; i++) {
+    var p = document.createElement("div");
+    p.className = "particle";
+    var s = 3 + Math.random() * (sizeMax || 6);
+    p.style.width = s + "px"; p.style.height = s + "px";
+    p.style.left = cx + "px"; p.style.top = cy + "px";
+    p.style.background = Math.random() < 0.75 ? "#ffd94d" : "#fff3c4";
+    p.style.boxShadow = "0 0 6px rgba(255,205,80,.9)";
+    layer.appendChild(p);
+    var ang = Math.random() * Math.PI * 2;
+    var dist = (0.25 + Math.random() * 0.75) * spread;
+    var dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist - 40;
+    var anim = p.animate([
+      { transform: "translate(-50%,-50%) rotate(0deg)", opacity: 1 },
+      { transform: "translate(calc(-50% + " + dx + "px), calc(-50% + " + (dy + 90) + "px)) rotate(" + (Math.random() * 260 - 130) + "deg)", opacity: 0 }
+    ], { duration: 750 + Math.random() * 550, easing: "cubic-bezier(.15,.7,.3,1)" });
+    (function (el) { anim.onfinish = function () { el.remove(); }; })(p);
+  }
+}
+
+/* ---------- Open effects ---------- */
+function showAmount() {
+  amountScreen.classList.add("show");
+  coverScreen.style.visibility = "hidden";
+  amtValue.classList.remove("slam");
+  void amtValue.offsetWidth;
+  amtValue.classList.add("slam");
+}
+
+function openA() {
+  // Coin flip, cover sinks, inner card slides up out of the cover.
+  coinBody.animate([
+    { transform: "rotateY(0deg)" }, { transform: "rotateY(720deg)" }
+  ], { duration: 520, easing: "cubic-bezier(.3,.6,.4,1)" });
+  coverWrap.animate([
+    { transform: "translateY(0) scale(1)", filter: "brightness(1)" },
+    { transform: "translateY(16px) scale(.985)", filter: "brightness(.82)" }
+  ], { duration: 900, easing: "ease-out", fill: "forwards" });
+  spawnParticles(10, 130, 5);
+  var cardAnim = innerCard.animate([
+    { transform: "translate(-50%, 62%) scale(.92)", opacity: 0 },
+    { transform: "translate(-50%, -54%) scale(1.02)", opacity: 1, offset: 0.72 },
+    { transform: "translate(-50%, -50%) scale(1)", opacity: 1 }
+  ], { duration: 780, delay: 260, easing: "cubic-bezier(.2,1.25,.3,1)", fill: "forwards" });
+  cardAnim.onfinish = function () {
+    setTimeout(function () {
+      innerCard.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: "forwards" });
+      showAmount();
+    }, 620);
+  };
+}
+
+function openB() {
+  // Coin bursts; cover shatters into gilded shards; amount page emerges from golden light.
+  coinBody.animate([
+    { transform: "scale(1)", opacity: 1 }, { transform: "scale(1.55)", opacity: 0 }
+  ], { duration: 340, easing: "ease-in", fill: "forwards" });
+  coinBtn.style.pointerEvents = "none";
+  flash.animate([{ opacity: 0 }, { opacity: 0.95, offset: 0.35 }, { opacity: 0.25 }], { duration: 900, easing: "ease-out", fill: "forwards" });
+  spawnParticles(38, 300, 8);
+  var cols = 5, rows = 6, shards = [];
+  for (var r = 0; r < rows; r++) {
+    for (var c = 0; c < cols; c++) {
+      var sh = document.createElement("div");
+      sh.className = "shard";
+      var img = document.createElement("img");
+      img.src = coverImg.src; img.alt = "";
+      sh.appendChild(img);
+      sh.style.clipPath = "inset(" + (r * 100 / rows) + "% " + ((cols - c - 1) * 100 / cols) + "% " + ((rows - r - 1) * 100 / rows) + "% " + (c * 100 / cols) + "%)";
+      sh.style.boxShadow = "inset 0 0 0 2px rgba(255,205,92,.8)";
+      coverWrap.appendChild(sh);
+      shards.push(sh);
+    }
+  }
+  coverImg.style.visibility = "hidden";
+  $("coverShade").style.visibility = "hidden";
+  var cx = 50, cy = 80;
+  shards.forEach(function (sh, i) {
+    var cellCx = ((i % cols) + 0.5) * 100 / cols;
+    var cellCy = (Math.floor(i / cols) + 0.5) * 100 / rows;
+    var dx = (cellCx - cx) * 2.6 + (Math.random() * 60 - 30);
+    var dy = (cellCy - cy) * 2.6 + (Math.random() * 60 - 30);
+    sh.animate([
+      { transform: "translate(0,0) rotate(0deg)", opacity: 1 },
+      { transform: "translate(" + dx + "vw, " + dy + "vh) rotate(" + (Math.random() * 190 - 95) + "deg)", opacity: 0 }
+    ], { duration: 820 + Math.random() * 380, delay: 120 + Math.random() * 130, easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards" });
+  });
+  setTimeout(showAmount, 1010);
+}
+
+function openC() {
+  // Whole screen pushes in through the coin into a white-gold flash (~0.8s total).
+  var originX = "50%", originY = (100 - 6.2) + "%";
+  [coverWrap, $("coverHead")].forEach(function (el) {
+    el.style.transformOrigin = originX + " " + originY;
+  });
+  coverWrap.animate([
+    { transform: "scale(1)", filter: "brightness(1)" },
+    { transform: "scale(3.1)", filter: "brightness(2.3)" }
+  ], { duration: 560, easing: "cubic-bezier(.5,0,.9,.4)", fill: "forwards" });
+  $("coverHead").animate([
+    { transform: "scale(1)", opacity: 1 }, { transform: "scale(2.2)", opacity: 0 }
+  ], { duration: 480, easing: "ease-in", fill: "forwards" });
+  coinBtn.animate([
+    { transform: "translateX(-50%) scale(1)" }, { transform: "translateX(-50%) scale(2.6)", opacity: 0 }
+  ], { duration: 520, easing: "ease-in", fill: "forwards" });
+  flash.animate([
+    { opacity: 0, offset: 0 }, { opacity: 0, offset: 0.45 }, { opacity: 1, offset: 0.72 }, { opacity: 0.9, offset: 1 }
+  ], { duration: 640, easing: "ease-in", fill: "forwards" });
+  setTimeout(function () {
+    showAmount();
+    flash.animate([{ opacity: 0.9 }, { opacity: 0 }], { duration: 220, fill: "forwards" });
+  }, 600);
+}
+
+coinBtn.addEventListener("click", function () {
+  if (state.opening) return;
+  state.opening = true;
+  coinBtn.style.pointerEvents = "none";
+  $("coinHint").style.display = "none";
+  if (state.fx === "A") openA();
+  else if (state.fx === "B") openB();
+  else openC();
+});
+
+/* ---------- Claim ---------- */
+claimBtn.addEventListener("click", function () {
+  if (isRcpt) {
+    window.location.href = state.tngUrl;
+    return;
+  }
+  if (state.claimed) return;
+  state.claimed = true;
+  claimBtn.textContent = "已领取（模拟）";
+  claimBtn.classList.add("done");
+  claimedChip.classList.add("show");
+  claimNote.classList.add("show");
+});
+
+/* ---------- Reset ---------- */
+$("againBtn").addEventListener("click", function () {
+  document.querySelectorAll(".shard, .particle").forEach(function (el) { el.remove(); });
+  [coverScreen, amountScreen].forEach(function (root) {
+    root.getAnimations({ subtree: true }).forEach(function (a) { a.cancel(); });
+  });
+  coverImg.style.visibility = "";
+  $("coverShade").style.visibility = "";
+  coverScreen.style.visibility = "";
+  amountScreen.classList.remove("show");
+  coinBtn.style.pointerEvents = "";
+  coinBtn.style.opacity = "";
+  $("coinHint").style.display = "";
+  state.opening = false;
+  state.claimed = false;
+  claimBtn.textContent = "去 TNG 领取";
+  claimBtn.classList.remove("done");
+  claimedChip.classList.remove("show");
+  claimNote.classList.remove("show");
+});
+
+/* ---------- Setup panel (demo mode only) ---------- */
+var pickBtns = Array.prototype.slice.call(document.querySelectorAll("#fxPick button"));
+var setupFx = "A";
+pickBtns.forEach(function (b) {
+  b.addEventListener("click", function () {
+    setupFx = b.getAttribute("data-pick");
+    pickBtns.forEach(function (x) { x.classList.toggle("active", x === b); });
+  });
+});
+
+$("setupEntry").addEventListener("click", function () {
+  if (!$("fSender").value) $("fSender").value = DEMO.sender;
+  if (!$("fBless").value) $("fBless").value = DEMO.blessing;
+  if (!$("fAmount").value) $("fAmount").value = DEMO.amount;
+  setupPanel.classList.add("show");
+});
+$("closeSetup").addEventListener("click", function () { setupPanel.classList.remove("show"); });
+
+function b64urlEncode(str) {
+  var bytes = new TextEncoder().encode(str);
+  var bin = "";
+  bytes.forEach(function (byte) { bin += String.fromCharCode(byte); });
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+var generatedUrl = "";
+$("genBtn").addEventListener("click", function () {
+  var err = $("setupErr");
+  err.classList.remove("show"); err.textContent = "";
+  var sender = $("fSender").value.trim();
+  var bless = $("fBless").value.trim();
+  var amount = $("fAmount").value.trim();
+  var url = $("fUrl").value.trim();
+  function fail(msg) { err.textContent = msg; err.classList.add("show"); }
+  if (!sender) return fail("先填发送人名字。");
+  if (!bless) return fail("先填祝福语。");
+  if (!amount || isNaN(Number(amount)) || Number(amount) < 0) return fail("金额填数字就好，例如 88.88。");
+  if (!/^https?:\/\/.+/i.test(url)) return fail("TNG 链接不对：要以 http:// 或 https:// 开头，把完整的领取链接贴进来再试。");
+  var payload = { s: sender, b: bless, a: amount, f: setupFx, u: url };
+  generatedUrl = location.href.split("#")[0] + "#t=" + b64urlEncode(JSON.stringify(payload));
+  $("genLink").value = generatedUrl;
+  $("genResult").classList.add("show");
+});
+
+$("copyBtn").addEventListener("click", function () {
+  var ta = $("genLink");
+  ta.focus(); ta.select();
+  function done() { $("copyBtn").textContent = "已复制 ✓"; setTimeout(function () { $("copyBtn").textContent = "复制链接"; }, 1600); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(generatedUrl).then(done, function () { try { document.execCommand("copy"); } catch (e) {} done(); });
+  } else {
+    try { document.execCommand("copy"); } catch (e) {}
+    done();
+  }
+});
+
+$("openBtn").addEventListener("click", function () {
+  if (!generatedUrl) return;
+  location.href = generatedUrl;
+  setTimeout(function () { location.reload(); }, 60);
+});
+</script>
+</body>
+</html>
