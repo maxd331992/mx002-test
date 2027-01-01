@@ -2878,7 +2878,7 @@ function rr(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 function drawCard(coverImage, sender, blessing, qr) {
-  var W = 900, H = 1580;
+  var W = 900, H = 1900;
   var cv = document.createElement("canvas");
   cv.width = W; cv.height = H;
   var ctx = cv.getContext("2d");
@@ -2890,7 +2890,7 @@ function drawCard(coverImage, sender, blessing, qr) {
   ctx.strokeStyle = "rgba(233,189,98,.55)"; ctx.lineWidth = 1.5; ctx.strokeRect(42, 42, W - 84, H - 84);
 
   // Cover art as the main visual (cover-cropped into its frame).
-  var cx = 72, cy = 64, cw = W - 144, ch = 800;
+  var cx = 72, cy = 80, cw = W - 144, ch = 800;
   ctx.save();
   rr(ctx, cx, cy, cw, ch, 18); ctx.clip();
   if (coverImage && coverImage.naturalWidth) {
@@ -2908,17 +2908,28 @@ function drawCard(coverImage, sender, blessing, qr) {
   ctx.strokeStyle = "#e9bd62"; ctx.lineWidth = 4;
   rr(ctx, cx, cy, cw, ch, 18); ctx.stroke();
 
-  // Sender + blessing (what the sender just typed; no amount on the card).
+  // Sender name is the hero of the card's text zone: huge gold, alone on its line.
   ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+  var nameGrad = ctx.createLinearGradient(0, 984, 0, 1080);
+  nameGrad.addColorStop(0, "#fff3b0"); nameGrad.addColorStop(0.55, "#ffd34d"); nameGrad.addColorStop(1, "#f0a81c");
+  ctx.save();
+  ctx.shadowColor = "rgba(60,10,0,.5)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3;
+  var namePx = fitFont(ctx, sender, 780, 96, "800");
+  ctx.lineWidth = Math.max(2, namePx / 32);
+  ctx.strokeStyle = "rgba(122,54,0,.6)";
+  ctx.strokeText(sender, W / 2, 1080);
+  ctx.fillStyle = nameGrad;
+  ctx.fillText(sender, W / 2, 1080);
+  ctx.restore();
   ctx.fillStyle = "#ffe9a8";
-  fitFont(ctx, sender + " 给你发了一个红包", 780, 34, "600");
-  ctx.fillText(sender + " 给你发了一个红包", W / 2, 952);
+  fitFont(ctx, "给你发了一个红包", 780, 27, "500");
+  ctx.fillText("给你发了一个红包", W / 2, 1150);
   ctx.fillStyle = "#fff3d6";
-  fitFont(ctx, blessing, 780, 46, "800");
-  ctx.fillText(blessing, W / 2, 1032);
+  fitFont(ctx, blessing, 780, 38, "700");
+  ctx.fillText(blessing, W / 2, 1230);
 
   // QR code on a white card.
-  var qs = 372, qx = (W - qs) / 2, qy = 1066;
+  var qs = 360, qx = (W - qs) / 2, qy = 1300;
   ctx.fillStyle = "#ffffff";
   rr(ctx, qx, qy, qs, qs, 20); ctx.fill();
   var n = qr.getModuleCount();
@@ -2934,10 +2945,10 @@ function drawCard(coverImage, sender, blessing, qr) {
 
   ctx.fillStyle = "#ffd873";
   ctx.font = "700 36px " + CARD_FONT;
-  ctx.fillText("扫 码 开 红 包", W / 2, 1478);
+  ctx.fillText("扫 码 开 红 包", W / 2, 1750);
   ctx.fillStyle = "rgba(255,233,168,.8)";
   ctx.font = "500 24px " + CARD_FONT;
-  ctx.fillText("MaxAI One", W / 2, 1528);
+  ctx.fillText("MaxAI One", W / 2, 1830);
 
   cardDataUrl = cv.toDataURL("image/png");
   $("cardImg").src = cardDataUrl;
