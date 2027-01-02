@@ -47,14 +47,21 @@ window.__RCPT__ = null;
   .screen { position:absolute; inset:0; }
 
   /* ============ COVER SCREEN ============ */
-  #coverScreen { z-index:2; }
-  #coverWrap { position:absolute; inset:0; overflow:hidden; background:#241b4d; }
+  #coverScreen { z-index:2; background:#0d0824; }
+  /* Blurred backdrop fills the screen behind the true-ratio stage. */
+  #coverBg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; display:block;
+    filter:blur(24px) brightness(.48) saturate(1.15); transform:scale(1.18); z-index:0; }
+  /* The stage matches the cover image's own aspect ratio exactly; every
+     image-anchored element (coin, hint, card, flash, shards) lives inside it
+     and is positioned in image percentages, so alignment holds at any size. */
+  #stage { position:absolute; z-index:2; }
+  #coverWrap { position:absolute; inset:0; background:#241b4d; }
   #coverImg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; display:block; }
   #coverShade { position:absolute; inset:0; background:linear-gradient(to bottom, rgba(16,10,44,.55) 0%, rgba(16,10,44,0) 26%, rgba(16,10,44,0) 62%, rgba(16,10,44,.45) 100%); pointer-events:none; }
   .shard { position:absolute; inset:0; pointer-events:none; will-change:transform,opacity; }
   .shard img { width:100%; height:100%; object-fit:cover; object-position:center; display:block; }
 
-  #coverHead { position:absolute; top:calc(env(safe-area-inset-top, 0px) + 58px); left:0; right:0; text-align:center; z-index:5; padding:0 24px; pointer-events:none; }
+  #coverHead { position:absolute; top:5.2%; left:0; right:0; text-align:center; z-index:5; padding:0 24px; pointer-events:none; }
   #senderRow { display:flex; align-items:center; justify-content:center; gap:8px; font-size:16px; color:#ffeec2; text-shadow:0 1px 8px rgba(0,0,0,.55); }
   #avatar { width:30px; height:30px; border-radius:50%; background:linear-gradient(145deg,#e8b34b,#b97e1e); color:#5a3405; font-weight:700; font-size:15px; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(0,0,0,.4); flex:none; }
   #senderLine { font-weight:600; letter-spacing:.02em; }
@@ -66,14 +73,15 @@ window.__RCPT__ = null;
   #fxBar button { border:0; background:transparent; color:#e9e2cf; font-size:12.5px; padding:6px 11px; border-radius:999px; cursor:pointer; white-space:nowrap; font-family:inherit; }
   #fxBar button.active { background:linear-gradient(145deg,#f3cd72,#d99a26); color:#4d2c04; font-weight:700; }
 
-  /* Gold coin */
-  #coinBtn { position:absolute; left:50%; bottom:6.2%; transform:translateX(-50%); width:98px; height:98px; border:0; background:transparent; cursor:pointer; z-index:6; }
-  #coinRays { position:absolute; inset:-38px; border-radius:50%;
+  /* Gold coin: JS positions it exactly over the cover's printed seal
+     (per-design seal coords in DESIGNS), sized ~1.22x the seal diameter. */
+  #coinBtn { position:absolute; transform:translate(-50%,-50%); border:0; background:transparent; cursor:pointer; z-index:6; padding:0; }
+  #coinRays { position:absolute; inset:-42%; border-radius:50%;
     background:repeating-conic-gradient(from 0deg, rgba(255,205,92,.34) 0deg 7deg, rgba(255,205,92,0) 7deg 18deg);
     -webkit-mask-image:radial-gradient(circle, #000 0%, transparent 68%); mask-image:radial-gradient(circle, #000 0%, transparent 68%);
     animation:raysSpin 26s linear infinite; pointer-events:none; }
   @keyframes raysSpin { to { transform:rotate(360deg); } }
-  #coinHalo { position:absolute; inset:-14px; border-radius:50%; background:radial-gradient(circle, rgba(255,196,64,.55) 0%, rgba(255,196,64,0) 70%); animation:haloBreath 2.6s ease-in-out infinite; pointer-events:none; }
+  #coinHalo { position:absolute; inset:-16%; border-radius:50%; background:radial-gradient(circle, rgba(255,196,64,.55) 0%, rgba(255,196,64,0) 70%); animation:haloBreath 2.6s ease-in-out infinite; pointer-events:none; }
   @keyframes haloBreath { 0%,100% { transform:scale(1); opacity:.75; } 50% { transform:scale(1.13); opacity:1; } }
   #coinBody { position:absolute; inset:0; border-radius:50%;
     background:radial-gradient(circle at 34% 30%, #ffe9a8 0%, #f6c453 34%, #dfa021 62%, #a96f0d 100%);
@@ -82,7 +90,7 @@ window.__RCPT__ = null;
     color:#7c4a03; font-size:46px; font-weight:700; font-family:"Songti SC","STSong","SimSun",serif;
     border:3px solid rgba(255,240,190,.85); will-change:transform; }
   #coinBody::after { content:""; position:absolute; inset:9px; border-radius:50%; border:2px solid rgba(146,94,10,.5); }
-  #coinHint { position:absolute; left:50%; bottom:calc(6.2% + 106px); transform:translateX(-50%); z-index:6; font-size:12px; color:#ffe9b0; text-shadow:0 1px 6px rgba(0,0,0,.7); letter-spacing:.14em; pointer-events:none; white-space:nowrap; }
+  #coinHint { position:absolute; transform:translate(-50%,-100%); z-index:6; font-size:12px; color:#ffe9b0; text-shadow:0 1px 6px rgba(0,0,0,.7); letter-spacing:.14em; pointer-events:none; white-space:nowrap; }
 
   #coverFoot { position:absolute; left:0; right:0; bottom:calc(env(safe-area-inset-bottom, 0px) + 10px); z-index:7; text-align:center; padding:0 20px; }
   #demoNote { font-size:10.5px; line-height:1.5; color:rgba(255,244,214,.75); text-shadow:0 1px 4px rgba(0,0,0,.6); }
@@ -94,7 +102,7 @@ window.__RCPT__ = null;
   html[data-mode="recipient"] #rcptTag { display:block; }
 
   /* Inner card (effect A) */
-  #innerCard { position:absolute; left:50%; top:50%; width:min(76vw, 320px); aspect-ratio: 3 / 4.1; z-index:9;
+  #innerCard { position:absolute; left:50%; top:50%; width:min(78%, 340px); aspect-ratio: 3 / 4.1; z-index:9;
     transform:translate(-50%, 62%) scale(.92); opacity:0; pointer-events:none;
     border-radius:18px; padding:22px 18px; text-align:center;
     background:linear-gradient(165deg, #c8102e 0%, #a30d27 55%, #7e0a20 100%);
@@ -107,7 +115,7 @@ window.__RCPT__ = null;
 
   .particle { position:absolute; border-radius:50%; pointer-events:none; z-index:10; will-change:transform,opacity; }
   #flash { position:absolute; inset:0; z-index:11; pointer-events:none; opacity:0;
-    background:radial-gradient(circle at 50% 62%, #fffbe9 0%, #ffe9a8 34%, rgba(255,214,110,.55) 62%, rgba(255,214,110,0) 100%); }
+    background:radial-gradient(circle at var(--fx, 50%) var(--fy, 82%), #fffbe9 0%, #ffe9a8 34%, rgba(255,214,110,.55) 62%, rgba(255,214,110,0) 100%); }
 
   /* ============ AMOUNT SCREEN ============ */
   #amountScreen { z-index:3; display:none; flex-direction:column; align-items:center; text-align:center;
@@ -144,6 +152,12 @@ window.__RCPT__ = null;
   .fxpick { display:flex; gap:8px; }
   .fxpick button { flex:1; padding:11px 0; border-radius:10px; border:1px solid rgba(255,217,115,.4); background:rgba(255,255,255,.06); color:#e9e2cf; font-size:14px; font-family:inherit; cursor:pointer; }
   .fxpick button.active { background:linear-gradient(145deg,#f3cd72,#d99a26); color:#4d2c04; font-weight:700; border-color:transparent; }
+  .designpick { display:flex; gap:8px; overflow-x:auto; padding:4px 2px 8px; -webkit-overflow-scrolling:touch; }
+  .designpick button { flex:0 0 auto; width:66px; padding:5px 5px 6px; border-radius:12px; border:2px solid rgba(255,217,115,.28); background:rgba(255,255,255,.05); cursor:pointer; font-family:inherit; }
+  .designpick button img { width:100%; aspect-ratio:9/16; object-fit:cover; border-radius:8px; display:block; }
+  .designpick button span { display:block; margin-top:5px; font-size:10.5px; line-height:1.25; color:#e9e2cf; white-space:nowrap; }
+  .designpick button.active { border-color:#ffd94d; background:rgba(255,217,115,.14); box-shadow:0 0 0 1px #ffd94d, 0 4px 14px rgba(0,0,0,.35); }
+  .designpick button.active span { color:#ffd873; font-weight:700; }
   #setupErr { display:none; margin-top:14px; font-size:13px; color:#ff9d9d; line-height:1.55; }
   #setupErr.show { display:block; }
   #genBtn { margin-top:20px; width:100%; padding:14px 0; border:0; border-radius:999px; background:linear-gradient(145deg,#f6cd6b,#dda01f); color:#5a3405; font-size:16.5px; font-weight:800; font-family:inherit; cursor:pointer; letter-spacing:.05em; }
@@ -173,9 +187,33 @@ window.__RCPT__ = null;
 
   <!-- COVER SCREEN -->
   <section id="coverScreen" class="screen">
-    <div id="coverWrap">
-      <img id="coverImg" src="cover.webp" alt="一夜暴富 红包封面">
-      <div id="coverShade"></div>
+    <img id="coverBg" src="covers/cute-14.webp" alt="">
+    <div id="stage">
+      <div id="coverWrap">
+        <img id="coverImg" src="covers/cute-14.webp" alt="一夜暴富 红包封面">
+        <div id="coverShade"></div>
+      </div>
+
+      <div id="coverHead">
+        <div id="senderRow"><span id="avatar">阿</span><span id="senderLine"></span></div>
+        <div id="blessingLine"></div>
+      </div>
+
+      <div id="coinHint">点 擊 開 紅 包</div>
+      <button id="coinBtn" type="button" aria-label="開红包">
+        <span id="coinRays"></span>
+        <span id="coinHalo"></span>
+        <span id="coinBody">開</span>
+      </button>
+
+      <div id="innerCard" aria-hidden="true">
+        <div class="ic-from" id="icFrom"></div>
+        <div class="ic-amount" id="icAmount"></div>
+        <div class="ic-bless" id="icBless"></div>
+        <div class="ic-seal">開</div>
+      </div>
+
+      <div id="flash"></div>
     </div>
 
     <div id="fxBar" role="group" aria-label="样本选项">
@@ -184,27 +222,6 @@ window.__RCPT__ = null;
       <button type="button" data-fx="B">B 碎金</button>
       <button type="button" data-fx="C">C 推近</button>
     </div>
-
-    <div id="coverHead">
-      <div id="senderRow"><span id="avatar">阿</span><span id="senderLine"></span></div>
-      <div id="blessingLine"></div>
-    </div>
-
-    <div id="coinHint">点 擊 開 紅 包</div>
-    <button id="coinBtn" type="button" aria-label="開红包">
-      <span id="coinRays"></span>
-      <span id="coinHalo"></span>
-      <span id="coinBody">開</span>
-    </button>
-
-    <div id="innerCard" aria-hidden="true">
-      <div class="ic-from" id="icFrom"></div>
-      <div class="ic-amount" id="icAmount"></div>
-      <div class="ic-bless" id="icBless"></div>
-      <div class="ic-seal">開</div>
-    </div>
-
-    <div id="flash"></div>
 
     <div id="coverFoot">
       <div id="demoNote">体验样本 · 金额为模拟（实付 RM0）· 不连接真实 TNG · 无真实金钱</div>
@@ -230,6 +247,16 @@ window.__RCPT__ = null;
     <h2>用我的 TNG 链接试</h2>
     <p class="sub">先在 TNG 里建好 Money Packet，把领取链接贴进来，<br>生成一条试玩链接，发到任何手机都能打开。</p>
 
+    <div class="fld">
+      <label>选封面</label>
+      <div class="designpick" id="designPick" role="group" aria-label="选封面">
+        <button type="button" data-design="cute-14" class="active"><img src="covers/cute-14-thumb.webp" alt="一夜暴富封面"><span>一夜暴富</span></button>
+        <button type="button" data-design="cute-20"><img src="covers/cute-20-thumb.webp" alt="好运爆棚封面"><span>好运爆棚</span></button>
+        <button type="button" data-design="cute-05"><img src="covers/cute-05-thumb.webp" alt="今天不咩班封面"><span>今天不咩班</span></button>
+        <button type="button" data-design="vip-03"><img src="covers/vip-03-thumb.webp" alt="万商腾达封面"><span>万商腾达</span></button>
+        <button type="button" data-design="vip-05"><img src="covers/vip-05-thumb.webp" alt="巅峰荣耀封面"><span>巅峰荣耀</span></button>
+      </div>
+    </div>
     <div class="fld">
       <label for="fSender">发送人名字</label>
       <input type="text" id="fSender" maxlength="20" placeholder="例如：阿强">
@@ -2595,18 +2622,50 @@ var DEMO = { sender: "阿强", recipient: "嘉恩", blessing: "一夜暴富，�
 var rcpt = window.__RCPT__;
 var isRcpt = !!rcpt;
 
+/* ---------- Designs: each cover has its own art, default effect, default blessing and card palette ---------- */
+var DESIGNS = {
+  "cute-14": { name: "一夜暴富", img: "covers/cute-14.webp", fx: "A", bless: "一夜暴富，好运连连",
+    seal: { x: 50.2, y: 86.6, d: 23.6 }, cardTop: 17.9,
+    card: { bg: ["#3a1c71", "#241047", "#150829"], border: "#e9bd62", borderSoft: "rgba(233,189,98,.55)",
+      name: ["#fff3b0", "#ffd34d", "#f0a81c"], nameStroke: "rgba(40,16,80,.65)", sub: "#e6dcff", bless: "#f3edff",
+      scan: "#ffd873", foot: "rgba(230,220,255,.75)", fallback: "#241047" } },
+  "cute-20": { name: "好运爆棚", img: "covers/cute-20.webp", fx: "A", bless: "好运爆棚，福气满满",
+    seal: { x: 50.4, y: 82.8, d: 34.6 }, cardTop: 10.5,
+    card: { bg: ["#e02030", "#b30d1e", "#7d0713"], border: "#f6cf6b", borderSoft: "rgba(246,207,107,.55)",
+      name: ["#fff8d0", "#ffd94d", "#f5a623"], nameStroke: "rgba(122,54,0,.6)", sub: "#ffe9a8", bless: "#fff3d6",
+      scan: "#ffd873", foot: "rgba(255,233,168,.8)", fallback: "#a30d27" } },
+  "cute-05": { name: "今天不咩班", img: "covers/cute-05.webp", fx: "A", bless: "今天不咩班，好运自己来",
+    seal: { x: 50.2, y: 83.1, d: 33.8 }, cardTop: 11.5,
+    card: { bg: ["#f08354", "#dd4f38", "#b03024"], border: "#f8d492", borderSoft: "rgba(248,212,146,.55)",
+      name: ["#fff8dc", "#ffdf8e", "#f7ae4e"], nameStroke: "rgba(120,45,10,.55)", sub: "#fff0d9", bless: "#fff7ea",
+      scan: "#ffe3ae", foot: "rgba(255,240,217,.85)", fallback: "#c2452f" } },
+  "vip-03": { name: "万商腾达", img: "covers/vip-03.webp", fx: "C", bless: "万商腾达，生意兴隆",
+    seal: { x: 50.0, y: 86.5, d: 24.0 }, cardTop: 2.5,
+    card: { bg: ["#12233f", "#0a1526", "#04070f"], border: "#d8b878", borderSoft: "rgba(216,184,120,.5)",
+      name: ["#fdf3d0", "#e8c97a", "#b98c3a"], nameStroke: "rgba(0,0,0,.65)", sub: "#d9e2f2", bless: "#eef2fb",
+      scan: "#e8c97a", foot: "rgba(217,226,242,.7)", fallback: "#0a1526" } },
+  "vip-05": { name: "巅峰荣耀", img: "covers/vip-05.webp", fx: "C", bless: "巅峰荣耀，步步高升",
+    seal: { x: 50.0, y: 86.5, d: 24.0 }, cardTop: 10.0,
+    card: { bg: ["#1c0708", "#0d0d10", "#000000"], border: "#c9a24d", borderSoft: "rgba(201,162,77,.5)",
+      name: ["#fff3b0", "#ffd34d", "#e09526"], nameStroke: "rgba(0,0,0,.7)", sub: "#f0d9c8", bless: "#fdf0e2",
+      scan: "#ffd873", foot: "rgba(240,217,200,.7)", fallback: "#14060a" } }
+};
+function designOf(id) { return DESIGNS[id] || DESIGNS["cute-14"]; }
+
 var state = {
   sender: isRcpt ? String(rcpt.s || DEMO.sender) : DEMO.sender,
   recipient: DEMO.recipient,
   blessing: isRcpt ? String(rcpt.b || DEMO.blessing) : DEMO.blessing,
   amount: isRcpt ? String(rcpt.a || DEMO.amount) : DEMO.amount,
   fx: isRcpt && ["A", "B", "C"].indexOf(rcpt.f) >= 0 ? rcpt.f : "A",
+  design: isRcpt && DESIGNS[rcpt.d] ? rcpt.d : "cute-14",
   tngUrl: isRcpt ? String(rcpt.u) : null,
   opening: false,
   claimed: false
 };
 
 var coverScreen = $("coverScreen"), coverWrap = $("coverWrap"), coverImg = $("coverImg"),
+    stage = $("stage"), coverBg = $("coverBg"),
     coinBtn = $("coinBtn"), coinBody = $("coinBody"), innerCard = $("innerCard"),
     flash = $("flash"), amountScreen = $("amountScreen"), amtValue = $("amtValue"),
     claimBtn = $("claimBtn"), claimedChip = $("claimedChip"), claimNote = $("claimNote"),
@@ -2632,6 +2691,54 @@ function renderAmount() {
 }
 renderCover();
 renderAmount();
+if (isRcpt) {
+  coverImg.src = designOf(state.design).img;
+  coverImg.alt = designOf(state.design).name + " 红包封面";
+  coverBg.src = designOf(state.design).img;
+}
+
+/* ---------- Stage layout: the stage box takes the cover image's own aspect
+   ratio, and the gold coin is laid out from the per-design seal coordinates
+   (seal.x / seal.y = printed-seal centre in image %, seal.d = its diameter
+   in % of image width; measured from the cover art — see DESIGNS).
+   vip-03 / vip-05 art carries no printed seal, so their entry is the
+   canonical bottom-centre seal position. The coin is drawn at 1.22x the
+   seal diameter so it fully covers the printed seal at any screen size. */
+function layoutStage() {
+  var sw = coverScreen.clientWidth, sh = coverScreen.clientHeight;
+  if (!sw || !sh) return;
+  var iw = coverImg.naturalWidth || 828, ih = coverImg.naturalHeight || 1472;
+  var A = iw / ih;
+  var w = Math.min(sw, sh * A), h = w / A;
+  if (h > sh) { h = sh; w = h * A; }
+  stage.style.width = w + "px";
+  stage.style.height = h + "px";
+  stage.style.left = ((sw - w) / 2) + "px";
+  stage.style.top = ((sh - h) / 2) + "px";
+  var s = designOf(state.design).seal;
+  var coinD = w * s.d / 100 * 1.22;
+  var cx = w * s.x / 100, cy = h * s.y / 100;
+  coinBtn.style.width = coinD + "px";
+  coinBtn.style.height = coinD + "px";
+  coinBtn.style.left = cx + "px";
+  coinBtn.style.top = cy + "px";
+  coinBody.style.fontSize = Math.round(coinD * 0.47) + "px";
+  var hint = $("coinHint");
+  hint.style.left = cx + "px";
+  hint.style.top = (cy - coinD / 2 - 12) + "px";
+  flash.style.setProperty("--fx", s.x + "%");
+  flash.style.setProperty("--fy", s.y + "%");
+}
+window.addEventListener("resize", layoutStage);
+coverImg.addEventListener("load", layoutStage);
+layoutStage();
+
+/* Coin centre in cover-screen pixels (particle burst origin). */
+function coinCenterPx() {
+  var sr = coverScreen.getBoundingClientRect();
+  var br = coinBody.getBoundingClientRect();
+  return { x: br.left + br.width / 2 - sr.left, y: br.top + br.height / 2 - sr.top };
+}
 
 /* ---------- FX switcher (demo) ---------- */
 var fxBtns = Array.prototype.slice.call(document.querySelectorAll("#fxBar button"));
@@ -2646,8 +2753,9 @@ setFx(state.fx);
 
 /* ---------- Particles ---------- */
 function spawnParticles(n, spread, sizeMax) {
-  var layer = coverScreen, W = window.innerWidth, H = window.innerHeight;
-  var cx = W / 2, cy = H * 0.80;
+  var layer = coverScreen;
+  var c = coinCenterPx();
+  var cx = c.x, cy = c.y;
   for (var i = 0; i < n; i++) {
     var p = document.createElement("div");
     p.className = "particle";
@@ -2678,7 +2786,7 @@ function showAmount() {
 }
 
 function openA() {
-  // Coin flip, cover sinks, inner card slides up out of the cover.
+  // Coin flip, cover sinks, inner card rises out of the coin/seal position.
   coinBody.animate([
     { transform: "rotateY(0deg)" }, { transform: "rotateY(720deg)" }
   ], { duration: 520, easing: "cubic-bezier(.3,.6,.4,1)" });
@@ -2687,8 +2795,11 @@ function openA() {
     { transform: "translateY(16px) scale(.985)", filter: "brightness(.82)" }
   ], { duration: 900, easing: "ease-out", fill: "forwards" });
   spawnParticles(10, 130, 5);
+  var s = designOf(state.design).seal;
+  var dx = (s.x - 50) / 100 * stage.clientWidth;
+  var dy = (s.y - 50) / 100 * stage.clientHeight;
   var cardAnim = innerCard.animate([
-    { transform: "translate(-50%, 62%) scale(.92)", opacity: 0 },
+    { transform: "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px)) scale(.22)", opacity: 0 },
     { transform: "translate(-50%, -54%) scale(1.02)", opacity: 1, offset: 0.72 },
     { transform: "translate(-50%, -50%) scale(1)", opacity: 1 }
   ], { duration: 780, delay: 260, easing: "cubic-bezier(.2,1.25,.3,1)", fill: "forwards" });
@@ -2724,7 +2835,8 @@ function openB() {
   }
   coverImg.style.visibility = "hidden";
   $("coverShade").style.visibility = "hidden";
-  var cx = 50, cy = 80;
+  var sealCfg = designOf(state.design).seal;
+  var cx = sealCfg.x, cy = sealCfg.y;
   shards.forEach(function (sh, i) {
     var cellCx = ((i % cols) + 0.5) * 100 / cols;
     var cellCy = (Math.floor(i / cols) + 0.5) * 100 / rows;
@@ -2739,20 +2851,21 @@ function openB() {
 }
 
 function openC() {
-  // Whole screen pushes in through the coin into a white-gold flash (~0.8s total).
-  var originX = "50%", originY = (100 - 6.2) + "%";
-  [coverWrap, $("coverHead")].forEach(function (el) {
-    el.style.transformOrigin = originX + " " + originY;
-  });
+  // Whole stage pushes in through the coin/seal point into a white-gold flash (~0.8s total).
+  var s = designOf(state.design).seal;
+  var ox = stage.clientWidth * s.x / 100, oy = stage.clientHeight * s.y / 100;
+  var head = $("coverHead");
+  coverWrap.style.transformOrigin = ox + "px " + oy + "px";
+  head.style.transformOrigin = ox + "px " + (oy - head.offsetTop) + "px";
   coverWrap.animate([
     { transform: "scale(1)", filter: "brightness(1)" },
     { transform: "scale(3.1)", filter: "brightness(2.3)" }
   ], { duration: 560, easing: "cubic-bezier(.5,0,.9,.4)", fill: "forwards" });
-  $("coverHead").animate([
+  head.animate([
     { transform: "scale(1)", opacity: 1 }, { transform: "scale(2.2)", opacity: 0 }
   ], { duration: 480, easing: "ease-in", fill: "forwards" });
   coinBtn.animate([
-    { transform: "translateX(-50%) scale(1)" }, { transform: "translateX(-50%) scale(2.6)", opacity: 0 }
+    { transform: "translate(-50%,-50%) scale(1)" }, { transform: "translate(-50%,-50%) scale(2.6)", opacity: 0 }
   ], { duration: 520, easing: "ease-in", fill: "forwards" });
   flash.animate([
     { opacity: 0, offset: 0 }, { opacity: 0, offset: 0.45 }, { opacity: 1, offset: 0.72 }, { opacity: 0.9, offset: 1 }
@@ -2811,11 +2924,39 @@ $("againBtn").addEventListener("click", function () {
 /* ---------- Setup panel (demo mode only) ---------- */
 var pickBtns = Array.prototype.slice.call(document.querySelectorAll("#fxPick button"));
 var setupFx = "A";
+function setSetupFx(fx) {
+  setupFx = fx;
+  pickBtns.forEach(function (x) { x.classList.toggle("active", x.getAttribute("data-pick") === fx); });
+}
 pickBtns.forEach(function (b) {
-  b.addEventListener("click", function () {
-    setupFx = b.getAttribute("data-pick");
-    pickBtns.forEach(function (x) { x.classList.toggle("active", x === b); });
-  });
+  b.addEventListener("click", function () { setSetupFx(b.getAttribute("data-pick")); });
+});
+
+/* ---------- Design picker (setup panel) ---------- */
+var setupDesign = "cute-14";
+var designBtns = Array.prototype.slice.call(document.querySelectorAll("#designPick button"));
+var KNOWN_BLESS = Object.keys(DESIGNS).map(function (k) { return DESIGNS[k].bless; });
+function setDesign(id, fromPick) {
+  if (!DESIGNS[id]) id = "cute-14";
+  setupDesign = id;
+  designBtns.forEach(function (x) { x.classList.toggle("active", x.getAttribute("data-design") === id); });
+  // The ceremony cover screen follows the picked design.
+  state.design = id;
+  coverImg.src = DESIGNS[id].img;
+  coverImg.alt = DESIGNS[id].name + " 红包封面";
+  coverBg.src = DESIGNS[id].img;
+  layoutStage();
+  if (fromPick) {
+    // Per-design default effect (the user can still change it below).
+    setSetupFx(DESIGNS[id].fx);
+    // Per-design default blessing, unless the user typed their own words.
+    var cur = $("fBless").value.trim();
+    if (!cur || KNOWN_BLESS.indexOf(cur) >= 0) $("fBless").value = DESIGNS[id].bless;
+    $("fBless").placeholder = DESIGNS[id].bless;
+  }
+}
+designBtns.forEach(function (b) {
+  b.addEventListener("click", function () { setDesign(b.getAttribute("data-design"), true); });
 });
 
 $("setupEntry").addEventListener("click", function () {
@@ -2846,14 +2987,14 @@ $("genBtn").addEventListener("click", function () {
   if (!bless) return fail("先填祝福语。");
   if (!amount || isNaN(Number(amount)) || Number(amount) < 0) return fail("金额填数字就好，例如 88.88。");
   if (!/^https?:\/\/.+/i.test(url)) return fail("TNG 链接不对：要以 http:// 或 https:// 开头，把完整的领取链接贴进来再试。");
-  var payload = { s: sender, b: bless, a: amount, f: setupFx, u: url };
+  var payload = { s: sender, b: bless, a: amount, f: setupFx, u: url, d: setupDesign };
   generatedUrl = location.href.split("#")[0] + "#t=" + b64urlEncode(JSON.stringify(payload));
   $("genLink").value = generatedUrl;
   $("linkFold").classList.remove("open");
   $("linkFoldBtn").setAttribute("aria-expanded", "false");
   $("linkFoldArrow").textContent = "▸";
   $("genResult").classList.add("show");
-  buildCard(sender, bless, generatedUrl);
+  buildCard(sender, bless, generatedUrl, setupDesign);
 });
 
 /* ---------- Red packet card image (QR) ---------- */
@@ -2877,54 +3018,60 @@ function rr(ctx, x, y, w, h, r) {
   ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
 }
-function drawCard(coverImage, sender, blessing, qr) {
+function drawCard(coverImage, sender, blessing, qr, designId) {
+  var pal = designOf(designId).card;
   var W = 900, H = 1900;
   var cv = document.createElement("canvas");
   cv.width = W; cv.height = H;
   var ctx = cv.getContext("2d");
-  // Festive red-gold background (no blue).
+  // Per-design background (cute = bright, VIP = deep and calm; gold border throughout).
   var bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, "#c8102e"); bg.addColorStop(0.55, "#9c0c24"); bg.addColorStop(1, "#75071a");
+  bg.addColorStop(0, pal.bg[0]); bg.addColorStop(0.55, pal.bg[1]); bg.addColorStop(1, pal.bg[2]);
   ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = "#e9bd62"; ctx.lineWidth = 4; ctx.strokeRect(26, 26, W - 52, H - 52);
-  ctx.strokeStyle = "rgba(233,189,98,.55)"; ctx.lineWidth = 1.5; ctx.strokeRect(42, 42, W - 84, H - 84);
+  ctx.strokeStyle = pal.border; ctx.lineWidth = 4; ctx.strokeRect(26, 26, W - 52, H - 52);
+  ctx.strokeStyle = pal.borderSoft; ctx.lineWidth = 1.5; ctx.strokeRect(42, 42, W - 84, H - 84);
 
   // Cover art as the main visual (cover-cropped into its frame).
   var cx = 72, cy = 80, cw = W - 144, ch = 800;
   ctx.save();
   rr(ctx, cx, cy, cw, ch, 18); ctx.clip();
   if (coverImage && coverImage.naturalWidth) {
+    // Per-design source window (cardTop = top edge, % of image height, full width).
+    // The window's bottom edge stays above the printed seal so the seal never
+    // appears half-cut on the card; VIP tops are chosen so no subject is sliced.
     var iw = coverImage.naturalWidth, ih = coverImage.naturalHeight;
-    var scale = Math.max(cw / iw, ch / ih);
-    var dw = iw * scale, dh = ih * scale;
-    ctx.drawImage(coverImage, cx + (cw - dw) / 2, cy + (ch - dh) / 2, dw, dh);
+    var sw = iw, sh = iw * ch / cw;
+    var topPct = designOf(designId).cardTop;
+    var sy = (typeof topPct === "number" ? topPct : 50 * (1 - sh / ih)) / 100 * ih;
+    sy = Math.min(Math.max(sy, 0), Math.max(ih - sh, 0));
+    ctx.drawImage(coverImage, 0, sy, sw, sh, cx, cy, cw, ch);
   } else {
-    ctx.fillStyle = "#7e0a20"; ctx.fillRect(cx, cy, cw, ch);
-    ctx.fillStyle = "#e9bd62"; ctx.font = "700 300px 'Songti SC','STSong','SimSun',serif";
+    ctx.fillStyle = pal.fallback; ctx.fillRect(cx, cy, cw, ch);
+    ctx.fillStyle = pal.border; ctx.font = "700 300px 'Songti SC','STSong','SimSun',serif";
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillText("福", cx + cw / 2, cy + ch / 2);
   }
   ctx.restore();
-  ctx.strokeStyle = "#e9bd62"; ctx.lineWidth = 4;
+  ctx.strokeStyle = pal.border; ctx.lineWidth = 4;
   rr(ctx, cx, cy, cw, ch, 18); ctx.stroke();
 
   // Sender name is the hero of the card's text zone: huge gold, alone on its line.
   ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
   var nameGrad = ctx.createLinearGradient(0, 984, 0, 1080);
-  nameGrad.addColorStop(0, "#fff3b0"); nameGrad.addColorStop(0.55, "#ffd34d"); nameGrad.addColorStop(1, "#f0a81c");
+  nameGrad.addColorStop(0, pal.name[0]); nameGrad.addColorStop(0.55, pal.name[1]); nameGrad.addColorStop(1, pal.name[2]);
   ctx.save();
   ctx.shadowColor = "rgba(60,10,0,.5)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3;
   var namePx = fitFont(ctx, sender, 780, 96, "800");
   ctx.lineWidth = Math.max(2, namePx / 32);
-  ctx.strokeStyle = "rgba(122,54,0,.6)";
+  ctx.strokeStyle = pal.nameStroke;
   ctx.strokeText(sender, W / 2, 1080);
   ctx.fillStyle = nameGrad;
   ctx.fillText(sender, W / 2, 1080);
   ctx.restore();
-  ctx.fillStyle = "#ffe9a8";
+  ctx.fillStyle = pal.sub;
   fitFont(ctx, "给你发了一个红包", 780, 27, "500");
   ctx.fillText("给你发了一个红包", W / 2, 1150);
-  ctx.fillStyle = "#fff3d6";
+  ctx.fillStyle = pal.bless;
   fitFont(ctx, blessing, 780, 38, "700");
   ctx.fillText(blessing, W / 2, 1230);
 
@@ -2943,10 +3090,10 @@ function drawCard(coverImage, sender, blessing, qr) {
     }
   }
 
-  ctx.fillStyle = "#ffd873";
+  ctx.fillStyle = pal.scan;
   ctx.font = "700 36px " + CARD_FONT;
   ctx.fillText("扫 码 开 红 包", W / 2, 1750);
-  ctx.fillStyle = "rgba(255,233,168,.8)";
+  ctx.fillStyle = pal.foot;
   ctx.font = "500 24px " + CARD_FONT;
   ctx.fillText("MaxAI One", W / 2, 1830);
 
@@ -2959,7 +3106,7 @@ function drawCard(coverImage, sender, blessing, qr) {
     }, 60);
   });
 }
-function buildCard(sender, blessing, url) {
+function buildCard(sender, blessing, url, designId) {
   $("cardBox").classList.remove("show");
   cardDataUrl = "";
   var qr = null;
@@ -2969,9 +3116,9 @@ function buildCard(sender, blessing, url) {
     catch (e2) { return; }
   }
   var img = new Image();
-  img.onload = function () { drawCard(img, sender, blessing, qr); };
-  img.onerror = function () { drawCard(null, sender, blessing, qr); };
-  img.src = coverImg.src;
+  img.onload = function () { drawCard(img, sender, blessing, qr, designId); };
+  img.onerror = function () { drawCard(null, sender, blessing, qr, designId); };
+  img.src = designOf(designId).img;
 }
 $("saveCardBtn").addEventListener("click", function () {
   if (!cardDataUrl) return;
